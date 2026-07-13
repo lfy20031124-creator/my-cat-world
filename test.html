@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>Bread & Cat's Good Mood</title>
+  <style>
+    :root {
+      --baby-blue: #dbeafe;
+      --morandi-bg: #e2e8f0;
+      --morandi-card: rgba(248, 250, 252, 0.65);
+      --text-main: #334155;
+      --text-sub: #64748b;
+      --accent-gold: #d97706;
+      --accent-blue: #0284c7;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--morandi-bg);
+      color: var(--text-main);
+      font-family: 'Georgia', 'Microsoft YaHei', serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .header {
+      text-align: center;
+      margin-top: 50px;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 2rem;
+      letter-spacing: 2px;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      color: var(--text-sub);
+      font-size: 0.9rem;
+      letter-spacing: 3px;
+    }
+
+    /* 猫咪相册区 */
+    .gallery-card {
+      background: var(--morandi-card);
+      backdrop-filter: blur(10px);
+      padding: 20px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 10px 25px rgba(148, 163, 184, 0.2);
+      max-width: 400px;
+      width: 85%;
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .cat-img-wrapper {
+      width: 100%;
+      height: 280px;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .cat-img-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease, opacity 0.3s;
+    }
+
+    .cat-img-wrapper:hover img {
+      transform: scale(1.04);
+    }
+
+    .hint-text {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+    }
+
+    /* 可点击拆开的信封区 */
+    .envelope-section {
+      position: relative;
+      width: 360px;
+      height: 380px;
+      margin-bottom: 100px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .flower-decor {
+      position: absolute;
+      top: -35px;
+      z-index: 5;
+      font-size: 2rem;
+      pointer-events: none;
+    }
+
+    .envelope-wrapper {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 240px;
+      background: rgba(203, 213, 225, 0.8);
+      backdrop-filter: blur(8px);
+      border-radius: 0 0 16px 16px;
+      box-shadow: 0 15px 35px rgba(148, 163, 184, 0.35);
+      cursor: pointer;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 180px solid transparent;
+      border-right: 180px solid transparent;
+      border-top: 130px solid #94a3b8;
+      transform-origin: top;
+      transition: transform 0.6s ease;
+      z-index: 4;
+    }
+
+    .envelope-wrapper.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .letter-paper {
+      position: absolute;
+      bottom: 15px;
+      left: 20px;
+      right: 20px;
+      background: #ffffff;
+      padding: 30px 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.8s;
+      z-index: 2;
+      opacity: 0.8;
+      text-align: center;
+    }
+
+    .envelope-wrapper.open .letter-paper {
+      transform: translateY(-160px);
+      opacity: 1;
+      z-index: 3;
+    }
+
+    .letter-title {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #334155;
+      margin-bottom: 12px;
+    }
+
+    .letter-body {
+      font-size: 1rem;
+      line-height: 1.8;
+      color: #475569;
+    }
+
+    .click-envelope-hint {
+      position: absolute;
+      bottom: -35px;
+      width: 100%;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+    }
+
+    /* 女性学者交互展示区（半透明微光设计） */
+    .scholars-section {
+      width: 90%;
+      max-width: 750px;
+      margin-bottom: 60px;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 1.5rem;
+      color: #1e293b;
+      margin-bottom: 30px;
+      letter-spacing: 2px;
+    }
+
+    .scholar-card {
+      background: var(--morandi-card);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 32px rgba(148, 163, 184, 0.18);
+      cursor: pointer;
+      transition: all 0.4s ease;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .scholar-card:hover {
+      box-shadow: 0 12px 40px rgba(148, 163, 184, 0.3);
+      border-color: rgba(255, 255, 255, 0.8);
+    }
+
+    .scholar-header {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .scholar-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 3px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      background-color: #cbd5e1;
+    }
+
+    .scholar-main-info {
+      flex-grow: 1;
+    }
+
+    .scholar-main-info h3 {
+      margin: 0 0 6px 0;
+      color: #1e293b;
+      font-size: 1.25rem;
+    }
+
+    .scholar-main-info .tag {
+      font-size: 0.85rem;
+      color: var(--accent-gold);
+      font-weight: bold;
+    }
+
+    .expand-btn {
+      font-size: 0.85rem;
+      color: var(--accent-blue);
+      margin-top: 8px;
+      display: inline-block;
+      font-weight: 500;
+    }
+
+    /* 折叠隐藏部分 */
+    .scholar-details {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      border-top: 0px solid rgba(203, 213, 225, 0.4);
+      margin-top: 0;
+      padding-top: 0;
+    }
+
+    /* 展开状态 */
+    .scholar-card.active .scholar-details {
+      max-height: 2000px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.4);
+      margin-top: 20px;
+      padding-top: 20px;
+    }
+
+    .detail-block {
+      margin-bottom: 18px;
+    }
+
+    .detail-block h4 {
+      margin: 0 0 8px 0;
+      font-size: 1rem;
+      color: #1e293b;
+      letter-spacing: 1px;
+    }
+
+    .detail-block p {
+      margin: 0 0 10px 0;
+      font-size: 0.92rem;
+      line-height: 1.8;
+      color: #475569;
+      text-align: justify;
+    }
+
+    /* 结语 */
+    .final-quote {
+      text-align: center;
+      margin-top: 20px;
+      margin-bottom: 80px;
+      padding: 28px 40px;
+      background: linear-gradient(135deg, rgba(224, 242, 254, 0.8), rgba(241, 245, 249, 0.8));
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      border: 1px solid rgba(186, 230, 253, 0.8);
+      box-shadow: 0 10px 25px rgba(186, 230, 253, 0.3);
+    }
+
+    .final-quote h2 {
+      color: #0369a1;
+      font-size: 1.4rem;
+      letter-spacing: 2px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <p>MORANDI BOTANICAL & CATS</p>
+    <h1>🍞 Hi,I'm Heayu the cat! 🐱</h1>
+  </div>
+
+  <div class="gallery-card">
+    <div class="cat-img-wrapper" onclick="nextCat()">
+      <img id="catImg" src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=800" alt="Cute Cat">
+    </div>
+    <div class="hint-text" id="catText">✦ 点击照片，邂逅下一只猫咪 ✦</div>
+  </div>
+
+  <div class="envelope-section">
+    <div class="flower-decor">🪻 🌸 🌾 🌸 🪻</div>
+    <div class="envelope-wrapper" id="envelope" onclick="toggleEnvelope()">
+      <div class="envelope-flap"></div>
+      <div class="letter-paper">
+        <div class="letter-title">🍞 Hi,I'm Heayu the cat! 🐾</div>
+        <div class="letter-body">
+          欢迎来到我的世界，<br>
+          希望你拥有愉快的一天！✨
+        </div>
+      </div>
+    </div>
+    <div class="click-envelope-hint">✉️ 点击信封拆开 / 收起信件</div>
+  </div>
+
+  <div class="scholars-section">
+    <div class="section-title">✨ 智识之光 · 点击卡片展开深度阅读</div>
+
+    <div class="scholar-card" onclick="toggleScholar(this)">
+      <div class="scholar-header">
+        <img class="scholar-avatar" src="arendt.jpg" alt="Hannah Arendt" onerror="this.src='https://api.dicebear.com/7.x/bottts/svg?seed=Arendt'">
+        <div class="scholar-main-info">
+          <h3>汉娜·阿伦特 (Hannah Arendt)</h3>
+          <div class="tag">政治哲学家 / 思想家</div>
+          <div class="expand-btn">👇 点击展开近千字深度思想与历程</div>
+        </div>
+      </div>
+      <div class="scholar-details">
+        <div class="detail-block">
+          <h4>📚 代表作品：</h4>
+          <p>《极权主义的起源》(1951)、《人的境况》(1958)、《革命论》(1963)、《艾希曼在耶路撒冷》(1963)。</p>
+        </div>
+        <div class="detail-block">
+          <h4>📖 深度生平与哲学思想：</h4>
+          <p>汉娜·阿伦特（1906—1975）是20世纪最具原创性和洞察力的政治哲学家之一。她出生于德国哈诺威一个犹太人家庭，曾跟随马丁·海德格尔与卡尔·雅斯贝尔斯等哲学巨擘学习哲学。随着纳粹势力的崛起，她被迫于1933年流亡法国，后于1941年逃往美国。这段流亡与无国籍的切身体验，构成了她终生思考极权主义、公共空间与人类自由问题的现实底色。</p>
+          <p>阿伦特最震撼世界的贡献在于提出了“平庸之恶”（Eichmann in Jerusalem: A Report on the Banality of Evil）的概念。在旁听对纳粹军官艾希曼的审判时，她发现极端邪恶往往不是源于狂热的仇恨，而是源于“不思考”（thoughtlessness）——即丧失了站在他人立场判断与思考的能力。她警告世人，当个休停止批判性思考，沦为体制中盲目运转的齿轮时，极端的罪恶便会在平庸日常中滋生。</p>
+          <p>在《人的境况》中，她将人类活动划分为“劳动”、“工作”与“行动”。她极力提倡“行动”——即人们在公共领域中通过言说与协商共同参与政治生活。她坚信，只有在多元且平等的公共空间里，个体的独特性才能被显现，真正的自由才能得以彰显。阿伦特的一生是独立思考的典范，她拒绝任何意识形态的束缚，被称为“无家可归的思想者”，为后世留下了永不褪色的理智之光。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="scholar-card" onclick="toggleScholar(this)">
+      <div class="scholar-header">
+        <img class="scholar-avatar" src="woolf.jpg" alt="Virginia Woolf" onerror="this.src='https://api.dicebear.com/7.x/bottts/svg?seed=Woolf'">
+        <div class="scholar-main-info">
+          <h3>弗吉尼亚·伍尔夫 (Virginia Woolf)</h3>
+          <div class="tag">现代主义文学先驱 / 女性主义批评家</div>
+          <div class="expand-btn">👇 点击展开近千字深度思想与历程</div>
+        </div>
+      </div>
+      <div class="scholar-details">
+        <div class="detail-block">
+          <h4>📚 代表作品：</h4>
+          <p>《一间自己的房间》(1929)、《到灯塔去》(1927)、《达洛维夫人》(1925)、《奥兰多》(1928)、《三吉尼》(1938)。</p>
+        </div>
+        <div class="detail-block">
+          <h4>📖 深度生平与哲学思想：</h4>
+          <p>弗吉尼亚·伍尔夫（1882—1941）是英国现代主义文学与意识流小说的代表人物，同时也是后世女性主义文学理论的奠基者。她出生于伦敦一个知识分子家庭，父亲是著名评论家莱斯利·斯蒂芬。在那个女性被排斥于正规大学之外的时代，伍尔夫凭借父亲浩瀚的藏书完成了自学，并与同伴共同组建了影响深远的“布鲁姆斯伯里文化圈”（Bloomsbury Group）。</p>
+          <p>伍尔夫在《一间自己的房间》中提出了跨越时代的警句：“一个女性如果想要创作小说，就必须有钱和一间属于自己的房间。”她通过极其敏锐且富有诗意的语言，剖析了历史上女性在物质条件与精神空间上的双重匮乏。她指出，缺乏经济独立与个人空间，是封印无数女性才华的罪魁祸首。她打破了当时对“女性天赋不足”的偏见，明确指出社会结构对女性精神发展的压抑。</p>
+          <p>在文学手法上，她颠覆了传统的线性叙事，运用“意识流”捕捉人类内心情感的微妙流动与时间的闪烁。在《奥兰多》中，她更是跨越了性别与时代的界限，探讨了性别的流变性与主体意识的多元可能。伍尔夫不仅是一位文学天才，更是女性追求独立精神与智识自由的永恒灯塔，她的文字至今仍在为千千万万渴望自我实现的女性提供灵魂的力量。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="scholar-card" onclick="toggleScholar(this)">
+      <div class="scholar-header">
+        <img class="scholar-avatar" src="rbg.jpg" alt="Ruth Bader Ginsburg" onerror="this.src='https://api.dicebear.com/7.x/bottts/svg?seed=RBG'">
+        <div class="scholar-main-info">
+          <h3>鲁斯·巴德·金斯伯格 (RBG)</h3>
+          <div class="tag">美国最高法院大法官 / 法学巨擘</div>
+          <div class="expand-btn">👇 点击展开近千字深度思想与历程</div>
+        </div>
+      </div>
+      <div class="scholar-details">
+        <div class="detail-block">
+          <h4>📚 代表著作与经典判词：</h4>
+          <p>《声名狼藉的RBG》(Notorious RBG)、《我异议》(My Dissent)、弗吉尼亚军事学院案 (VMI) 判词。</p>
+        </div>
+        <div class="detail-block">
+          <h4>📖 深度生平与法治传奇：</h4>
+          <p>鲁斯·巴德·金斯伯格（1933—2020），简称 RBG，是美国最高法院历史上第二位女性大法官，也是近代全球法律界与性别平等运动中最崇高的精神符号之一。她出生于纽约布鲁克林的一个移民家庭，以第一名的优异成绩先后毕业于康奈尔大学与哥伦比亚法学院，然而在求职时，却因为“是女性、是母亲、是犹太人”而被各大律师事务所拒之门外。</p>
+          <p>面对系统性的性别歧视，RBG 没有退缩，而是将法庭变成了她改写历史的战场。在20世纪70年代，她作为美国民权联盟（ACLU）女性权利项目的创办者，策略性地接手了一系列里程碑式的法律诉讼。她不仅为女性争取平等的社会权利，也通过为男性争取平等的育儿抚恤金等案件，向全社会证明了：基于性别的刻板印象是在同时伤害男性与女性。她用精准、理性且无法撼动的法律逻辑，一步步拆除宪法层面上的性别壁垒。</p>
+          <p>1993年被任命为最高法院大法官后，即使在保守派占优的法庭中，她依然作为坚定的“异议者”（Dissenter）发声。她最具代表性的名言“我异议”（I Dissent）代表着面对不正义时永不妥协的姿态。身材娇小的她，凭借无与伦比的智识、坚韧的意志与高雅的品格，成为了年轻一代眼中红遍全球的流行文化偶像。她用一生的行动证明了：优雅与力量可以完美统一，正义需要一步步脚踏实地去推翻与重建。</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="final-quote">
+    <h2>👑 你是最好最强的第一性！</h2>
+  </div>
+
+  <script>
+    const catList = [
+      "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=800",
+      "https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=800",
+      "https://images.unsplash.com/photo-1518791841217-8f162f1e1131?w=800",
+      "https://images.unsplash.com/photo-1543852786-1cf6624b9987?w=800"
+    ];
+    let catIndex = 0;
+
+    function nextCat() {
+      catIndex = (catIndex + 1) % catList.length;
+      const img = document.getElementById('catImg');
+      img.style.opacity = '0.3';
+      setTimeout(() => {
+        img.src = catList[catIndex];
+        img.style.opacity = '1';
+      }, 200);
+    }
+
+    function toggleEnvelope() {
+      document.getElementById('envelope').classList.toggle('open');
+    }
+
+    function toggleScholar(card) {
+      card.classList.toggle('active');
+      const btn = card.querySelector('.expand-btn');
+      if (card.classList.contains('active')) {
+        btn.innerText = "👆 点击收起详细介绍";
+      } else {
+        btn.innerText = "👇 点击展开近千字深度思想与历程";
+      }
+    }
+  </script>
+
+</body>
+</html>
